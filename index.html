@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五張 AI 證照｜互動式自學與模擬測驗中心</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #db2777;
+      --chart-6: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #111827;
+        --card-border: #1e293b;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #3b82f6;
+        --chart-2: #14b8a6;
+        --chart-3: #f59e0b;
+        --chart-4: #a78bfa;
+        --chart-5: #f472b6;
+        --chart-6: #38bdf8;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div id="app" class="max-w-6xl mx-auto px-4 py-5 sm:px-6 lg:px-8 space-y-5">
+    <!-- Top Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 text-xs font-medium text-[var(--primary)] mb-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          <span>AI 認證自學系統 · 2026 最新考綱</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          五張 AI 證照｜互動式自學與模擬測驗
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+          涵蓋考綱權重解析、核心知識點精熟追蹤、情境模擬題庫與錯題複習（進度自動儲存於瀏覽器）
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 flex items-center gap-3">
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)]">總體精熟度</div>
+            <div id="global-mastery-text" class="text-base font-bold tabular-nums text-[var(--foreground)]">0%</div>
+          </div>
+          <div class="w-16 h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div id="global-mastery-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="reset-progress-btn" type="button"
+          class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)] transition-colors">
+          重置進度
+        </button>
+      </div>
+    </header>
+
+    <!-- Certification Selector Tabs -->
+    <nav aria-label="證照選擇" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button data-cert="overview" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>📊</span><span>總覽比較</span>
+      </button>
+      <button data-cert="claude" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>✳️</span><span>Claude Certified Architect</span>
+      </button>
+      <button data-cert="github" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>🐙</span><span>GitHub Foundations</span>
+      </button>
+      <button data-cert="google" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>✨</span><span>Google AI Essentials</span>
+      </button>
+      <button data-cert="aws" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>☁️</span><span>AWS AI Practitioner</span>
+      </button>
+      <button data-cert="ibm" class="cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all flex items-center gap-2">
+        <span>🔷</span><span>IBM GenAI Engineering</span>
+      </button>
+    </nav>
+
+    <!-- Main Dynamic Content -->
+    <main id="main-content" class="min-w-0"></main>
+  </div>
+
+  <script>
+    // ==================== DATA ====================
+    const CERTS = [
+      {
+        id: 'claude',
+        icon: '✳️',
+        name: 'Claude Certified Architect – Foundations',
+        shortName: 'Claude Certified Architect',
+        provider: 'Anthropic',
+        examCode: 'CCAR-F',
+        type: '考試認證 (Exam)',
+        level: '進階架構師',
+        format: '60 題情境單/多選題 · 120 分鐘',
+        passingScore: '720 / 1000',
+        cost: '透過 Anthropic Partner Academy / Pearson VUE 報考',
+        summary: '驗證使用 Claude 設計 Agentic 系統、MCP 工具整合、Claude Code 工作流與結構化提示工程的架構能力。',
+        howToTake: [
+          '確認任職機構或合作夥伴資格（目前主要透過 Anthropic Partner Academy 開放報名，由 Pearson VUE 監考）。',
+          '研讀官方 CCAR-F Exam Guide 五大領域，重點熟練 Multi-Agent 協調、Tool Use 與 MCP 協議。',
+          '若未通過需等待 14 / 30 / 90 天重考冷卻期（12 個月內最多 4 次）。'
+        ],
+        domains: [
+          { name: 'Agentic Architecture & Orchestration', weight: 27, desc: '多代理協作、狀態機、任務拆解、Parallel vs Sequential 子代理與錯誤恢復。' },
+          { name: 'Claude Code Configuration & Workflows', weight: 20, desc: 'CLAUDE.md 規範、Hooks、Skills、斜線指令與自動化開發工作流。' },
+          { name: 'Prompt Engineering & Structured Output', weight: 20, desc: 'XML 標籤結構化、System Prompt 邊界、JSON Schema / Tool Use 強制輸出與 Few-Shot。' },
+          { name: 'Tool Design & MCP Integration', weight: 18, desc: 'Model Context Protocol (MCP) Server/Client 架構、工具描述清晰度、參數驗證與冪等性。' },
+          { name: 'Context Management & Reliability', weight: 15, desc: 'Context Window 預算控制、Prompt Caching、壓縮策略與評估 (Evals)。' }
+        ],
+        notes: [
+          {
+            id: 'claude-n1',
+            domain: 'Agentic Architecture (27%)',
+            title: 'Orchestrator-Workers vs Routing 模式選擇',
+            content: '當子任務數量與內容在執行前無法預知（例如依程式碼庫大小動態拆解修改檔案）時，應採用 Orchestrator-Workers 模式；若任務類別明確固定（如客服分流：帳務/技術/退款），使用 Routing 模式更低延遲且成本更可控。'
+          },
+          {
+            id: 'claude-n2',
+            domain: 'Tool Design & MCP (18%)',
+            title: 'MCP 三大核心原語 (Primitives)',
+            content: 'MCP Server 提供三種能力：Resources（唯讀上下文資料，類似 GET）、Tools（模型可呼叫執行的動作，類似 POST/副作用操作）、Prompts（預先定義的互動範本）。設計 Tool 時應保持單一職責並回傳清晰的錯誤訊息供模型自我修正。'
+          },
+          {
+            id: 'claude-n3',
+            domain: 'Claude Code Workflows (20%)',
+            title: 'CLAUDE.md 與分層記憶管理',
+            content: 'CLAUDE.md 放置專案建置指令、測試方式與架構慣例，會自動載入對話上下文。應保持精簡且高訊噪比；重複性高的跨專案規範可抽離為 Skills，而確定性的檢查（如 lint/format）則應交由 Hooks 執行。'
+          },
+          {
+            id: 'claude-n4',
+            domain: 'Context & Reliability (15%)',
+            title: 'Prompt Caching 最佳實踐',
+            content: '將靜態且長篇的 System Prompt、工具定義與參考文件置於請求最前方並標記 cache_control，動態使用者輸入置於尾端。Cache 命中可大幅降低首字延遲 (TTFT) 與輸入 Token 成本（需達最小快取 Token 門檻）。'
+          }
+        ],
+        quiz: [
+          {
+            id: 'claude-q1',
+            question: '在設計基於 Claude 的企業級文件審查系統時，系統需要根據文件類型（合約、發票、技術規格）套用完全不同的檢查規則與輸出格式。哪種 Agentic 模式最適合？',
+            options: [
+              '單一超長 System Prompt 同時包含所有文件類型的規則',
+              'Routing（分流）模式：先由輕量分類步驟判斷類型，再導向專屬的處理 Prompt 與 Schema',
+              '無限制的 Autonomous Loop 讓模型自行決定何時停止',
+              '將所有歷史文件都放進 Prompt Caching 中每次重傳'
+            ],
+            answer: 1,
+            explanation: 'Routing 模式將分類與專業處理分離，避免單一 Prompt 過於肥大導致注意力分散，同時可針對不同文件類型使用最適合的模型等級與結構化 Schema。'
+          },
+          {
+            id: 'claude-q2',
+            question: '在開發 MCP (Model Context Protocol) Server 時，若要讓 Claude 能夠「讀取資料庫的 Schema 定義」但不能修改任何資料，最適合使用哪種 MCP 原語？',
+            options: [
+              'Tools（工具）',
+              'Resources（資源）',
+              'Sampling（採樣）',
+              'Roots（根目錄）'
+            ],
+            answer: 1,
+            explanation: 'MCP 的 Resources 專門用於暴露唯讀的上下文資料給 Client/模型；Tools 則代表可執行、可能產生副作用的動作。'
+          },
+          {
+            id: 'claude-q3',
+            question: '你希望團隊在使用 Claude Code 時，每次模型編輯完 `.ts` 檔案後「保證自動執行」ESLint 檢查，不依賴模型是否記得呼叫指令。應該使用什麼機制？',
+            options: [
+              '在 CLAUDE.md 用粗體大寫強調「每次編輯後一定要跑 ESLint」',
+              '設定 PostToolUse Hook 攔截 Edit/Write 工具事件並執行 lint 指令',
+              '將 ESLint 規則全部貼進 System Prompt',
+              '每次對話結束後手動提醒工程師執行'
+            ],
+            answer: 1,
+            explanation: 'CLAUDE.md 屬於機率性的提示引導；需要「保證每次確定執行」的檢查與自動化，應透過 Claude Code Hooks（如 PostToolUse）觸發。'
+          },
+          {
+            id: 'claude-q4',
+            question: '為了確保 Claude API 回傳的資料能 100% 符合後端需要的 JSON 格式且欄位型別正確，最可靠的作法是？',
+            options: [
+              '在 User Prompt 最後加上「請只輸出 JSON，不要加任何 markdown 標記」',
+              '提高 temperature 至 1.0 增加多樣性',
+              '使用 Tool Use / Structured Outputs 並提供嚴格的 JSON Schema 定義',
+              '用正則表達式從自由文字中硬切大括號'
+            ],
+            answer: 2,
+            explanation: '透過 Tool Use 或 Structured Outputs 搭配 JSON Schema，可由 API 層級強制約束輸出結構，大幅減少格式解析失敗。'
+          },
+          {
+            id: 'claude-q5',
+            question: '在多輪 Agent 對話中，工具回傳了大量冗長的除錯日誌導致 Context Window 迅速膨脹且準確率下降。下列哪項策略最有效？',
+            options: [
+              '直接把所有舊對話與工具輸出清空',
+              '在工具層進行摘要過濾（只回傳關鍵錯誤行與狀態），並對長對話實施 Context Compaction',
+              '把 max_tokens 調到最大值',
+              '關閉 Prompt Caching'
+            ],
+            answer: 1,
+            explanation: '好的工具設計應「對模型友善」，過濾雜訊只回傳高訊號資訊，搭配定期的 Context Compaction（摘要壓縮早期歷史）才能維持長程任務的可靠性。'
+          },
+          {
+            id: 'claude-q6',
+            question: '某 Claude 應用每次請求都包含相同的 15,000 tokens 企業知識庫與 20 個工具定義，只有最後 200 tokens 是使用者的即時提問。如何顯著降低延遲與成本？',
+            options: [
+              '將知識庫放在 User Message 的最尾端',
+              '啟用 Prompt Caching，將工具定義與靜態知識庫放在前綴並設定 cache_control',
+              '每次隨機打亂工具定義的順序',
+              '改用串流 (Streaming) 即可降低輸入 Token 計費'
+            ],
+            answer: 1,
+            explanation: 'Prompt Caching 依賴前綴完全一致 (Prefix Matching)，將靜態工具定義與系統文件置於前綴並加上快取斷點，可重複命中快取大幅降本增效。'
+          }
+        ]
+      },
+      {
+        id: 'github',
+        icon: '🐙',
+        name: 'GitHub Foundations',
+        shortName: 'GitHub Foundations',
+        provider: 'GitHub / Microsoft',
+        examCode: 'GH-900',
+        type: '考試認證 (Exam)',
+        level: '基礎級',
+        format: '75 題單/多選題 · 100–120 分鐘',
+        passingScore: '700 / 1000',
+        cost: '$99 USD（驗證學生透過 GitHub Education 免費）',
+        summary: '驗證 Git 版控基礎、GitHub 協作流程 (PR/Issues/Projects)、Actions 自動化、Codespaces 與安全性規則 (GHAS/Rulesets)。',
+        howToTake: [
+          '前往 Microsoft Learn / GitHub Certifications 頁面註冊，並連結個人 GitHub 帳號。',
+          '若具備學生身分，先申請 GitHub Student Developer Pack 可取得免費考試券 (Voucher)。',
+          '透過 Pearson VUE 預約線上監考或實體考場。'
+        ],
+        domains: [
+          { name: 'Git and GitHub Basics', weight: 28, desc: 'Repository、Branch、Commit、Merge vs Rebase、GitHub Flow 核心概念。' },
+          { name: 'Working with GitHub Repositories', weight: 13, desc: 'README、Templates、Fork vs Clone、Tags & Releases、Insights。' },
+          { name: 'Collaboration Features', weight: 13, desc: 'Pull Requests、Draft PR、Code Review、CODEOWNERS、Discussions。' },
+          { name: 'Modern Development Practices', weight: 13, desc: 'GitHub Actions 工作流、GitHub Codespaces 雲端開發環境、Copilot 政策。' },
+          { name: 'Privacy, Security & Administration', weight: 13, desc: 'Branch Protection / Rulesets、2FA、Dependabot、Secret Scanning、權限角色。' },
+          { name: 'Project Management', weight: 10, desc: 'Issues、Labels、Milestones、GitHub Projects (Kanban/Table/Roadmap)。' },
+          { name: 'GitHub Community', weight: 10, desc: 'Open Source 貢獻規範、CONTRIBUTING.md、CODE_OF_CONDUCT、InnerSource。' }
+        ],
+        notes: [
+          {
+            id: 'gh-n1',
+            domain: 'Collaboration (13%)',
+            title: 'CODEOWNERS 與 Pull Request 審查機制',
+            content: '在 `.github/CODEOWNERS` 中可依路徑指定自動請求審查的團隊或成員（例如 `/docs/ @docs-team`）。搭配 Branch Protection / Rulesets 的 "Require review from Code Owners"，可確保關鍵檔案必須經負責人核准才能合併。'
+          },
+          {
+            id: 'gh-n2',
+            domain: 'Security & Admin (13%)',
+            title: 'GitHub Advanced Security (GHAS) 三大功能',
+            content: '1) Dependabot：自動偵測相依套件漏洞並發送更新 PR；2) Code Scanning (CodeQL)：靜態分析程式碼安全弱點；3) Secret Scanning + Push Protection：偵測並阻擋 API 金鑰等機密誤推上版控。'
+          },
+          {
+            id: 'gh-n3',
+            domain: 'Modern Dev (13%)',
+            title: 'GitHub Codespaces 與 devcontainer.json',
+            content: 'Codespaces 提供雲端即時開發環境。透過 `.devcontainer/devcontainer.json` 可定義容器映像檔、預裝 VS Code 擴充套件與環境變數，讓新成員幾秒內擁有完全一致的開發環境。'
+          },
+          {
+            id: 'gh-n4',
+            domain: 'Admin & Permissions (13%)',
+            title: 'Repository 五種權限角色',
+            content: '由低到高：Read（讀取/Clone）→ Triage（管理 Issue/PR 但不能改程式碼）→ Write（推分支與合併 PR）→ Maintain（管理部分設定但不含敏感刪除）→ Admin（完整控制權）。'
+          }
+        ],
+        quiz: [
+          {
+            id: 'gh-q1',
+            question: '團隊中有一位專案經理需要協助整理 Issues、加上 Labels 與指派 Milestones，但不需要推送程式碼到儲存庫。應該授予哪個最低權限角色？',
+            options: ['Read', 'Triage', 'Write', 'Maintain'],
+            answer: 1,
+            explanation: 'Triage 角色專為非寫入程式碼的協作者設計，可管理 Issues、Labels、Milestones 與關閉 PR，符合最小權限原則。'
+          },
+          {
+            id: 'gh-q2',
+            question: '為了防止開發人員不小心把 AWS Secret Key 寫死在程式碼並 push 到 GitHub，應該啟用哪項功能來在 push 當下直接阻擋？',
+            options: [
+              'Dependabot Alerts',
+              'Secret Scanning with Push Protection',
+              'GitHub Discussions',
+              'CodeQL Autofix'
+            ],
+            answer: 1,
+            explanation: 'Push Protection 會在 `git push` 階段即掃描並阻擋含有已知機密格式的提交，避免金鑰進入遠端歷史紀錄。'
+          },
+          {
+            id: 'gh-q3',
+            question: '當你從開源專案 Fork 了一份儲存庫並開發新功能，接下來想將變更貢獻回原始專案，正確的步驟是？',
+            options: [
+              '直接對原始專案執行 git push origin main',
+              '在自己的 Fork 建立功能分支並提交，然後發起指向原始專案的 Pull Request',
+              '刪除原始專案再重新上傳',
+              '將原始專案設為 Private'
+            ],
+            answer: 1,
+            explanation: '開源貢獻採用 Fork & Pull Request 模式：你沒有上游儲存庫的寫入權限，需在自己的 Fork 分支開發後發起 Cross-repository PR。'
+          },
+          {
+            id: 'gh-q4',
+            question: '若希望每次有人修改 `/terraform/` 資料夾底下的檔案時，必須經過 `@infra-team` 核准才能合併 PR，應該設定哪兩個項目？',
+            options: [
+              'README.md 與 GitHub Pages',
+              'CODEOWNERS 檔案與 Branch Rulesets（要求 Code Owner 審查）',
+              'GitHub Sponsors 與 Releases',
+              'Milestones 與 Labels'
+            ],
+            answer: 1,
+            explanation: 'CODEOWNERS 定義路徑與負責團隊的對應關係，Rulesets / Branch Protection 則強制執行「必須獲得 Code Owner 審查核准」才能合併。'
+          },
+          {
+            id: 'gh-q5',
+            question: 'GitHub Actions 的工作流程定義檔案 (Workflow YAML) 必須放在儲存庫的哪個目錄下才會被自動辨識？',
+            options: [
+              '.github/actions/',
+              '.github/workflows/',
+              'actions/config/',
+              '.devcontainer/'
+            ],
+            answer: 1,
+            explanation: '所有 GitHub Actions Workflow YAML 檔案都必須放在 `.github/workflows/` 目錄中。'
+          },
+          {
+            id: 'gh-q6',
+            question: '關於開源專案中的 `InnerSource` 概念，下列描述何者正確？',
+            options: [
+              '將所有公司機密程式碼公開到網際網路',
+              '在企業內部組織中導入開源協作文化（如內部透明可見、PR 審查、跨團隊貢獻）',
+              '禁止使用第三方套件',
+              '只允許 Admin 檢視程式碼'
+            ],
+            answer: 1,
+            explanation: 'InnerSource 是將開源社群的開發與協作最佳實踐（內部開源、文件化、PR 貢獻）應用於企業內部專案。'
+          }
+        ]
+      },
+      {
+        id: 'google',
+        icon: '✨',
+        name: 'Google AI Essentials',
+        shortName: 'Google AI Essentials',
+        provider: 'Google (Coursera)',
+        examCode: 'Specialization',
+        type: '課程結業證書 (Certificate)',
+        level: '入門普及級',
+        format: '5 大模組 · 約 10 小時線上課程與測驗',
+        passingScore: '完成所有單元測驗與實作練習',
+        cost: 'Coursera 訂閱制（約 $49 USD/月 或 Coursera Plus）',
+        summary: '由 Google AI 專家授課，聚焦職場生產力提升、提示詞工程技巧、生成式 AI 工具應用與負責任的 AI 實務準則。',
+        howToTake: [
+          '前往 Coursera 搜尋「Google AI Essentials」並註冊課程（可申請 7 天免費試用或經濟補助）。',
+          '依序完成 5 個模組的影片課程、提示詞實作活動與單元測驗。',
+          '全部通過後即可領取 Google 官方頒發的數位結業證書與 LinkedIn 徽章。'
+        ],
+        domains: [
+          { name: 'Introduction to AI', weight: 20, desc: 'AI/ML 基礎原理、訓練資料如何影響模型輸出與企業應用場景。' },
+          { name: 'Maximize Productivity with AI Tools', weight: 20, desc: '運用生成式 AI 加速郵件撰寫、會議摘要、腦力激盪與工作流程。' },
+          { name: 'Discover the Art of Prompt Engineering', weight: 25, desc: '清晰指令、角色設定、Few-Shot 範例、Chain-of-Thought 與迭代優化。' },
+          { name: 'Use AI Responsibly', weight: 20, desc: '辨識幻覺 (Hallucination)、資料偏見 (Bias)、隱私保護與 Human-in-the-loop。' },
+          { name: 'Stay Ahead of the AI Curve', weight: 15, desc: '評估新興 AI 工具、制定個人與團隊的 AI 轉型策略。' }
+        ],
+        notes: [
+          {
+            id: 'gg-n1',
+            domain: 'Prompt Engineering (25%)',
+            title: 'Google 提示詞設計五要素框架 (TCREI)',
+            content: 'Task（明確任務與角色）、Context（背景資訊與限制）、References（提供參考範例 Few-shot）、Evaluate（評估輸出品質）、Iterate（反覆微調提示詞）。'
+          },
+          {
+            id: 'gg-n2',
+            domain: 'Use AI Responsibly (20%)',
+            title: 'AI 幻覺 (Hallucination) 與 Human-in-the-loop',
+            content: '生成式 AI 根據機率預測下一個詞，可能自信地產出錯誤事實或虛構引用。高風險決策（醫療、法務、財務、對外發布）必須保留人類審查 (Human-in-the-loop) 並交叉查證來源。'
+          },
+          {
+            id: 'gg-n3',
+            domain: 'Use AI Responsibly (20%)',
+            title: '資料隱私與機密輸入原則',
+            content: '切勿將個人識別資訊 (PII)、客戶機密、未公開財報或公司專屬原始碼輸入至未簽署企業隱私條款的公開免費 AI 聊天介面，以免資料被用於模型再訓練。'
+          },
+          {
+            id: 'gg-n4',
+            domain: 'Prompt Engineering (25%)',
+            title: 'Zero-shot vs Few-shot vs Chain-of-Thought',
+            content: 'Zero-shot 直接下指令；Few-shot 提供 2–3 組輸入輸出範例讓模型模仿格式與語氣；Chain-of-Thought (思維鏈) 要求模型「一步一步思考並列出推理過程」，能顯著提升邏輯與數學任務準確率。'
+          }
+        ],
+        quiz: [
+          {
+            id: 'gg-q1',
+            question: '你需要 AI 協助撰寫一份風格與公司過往週報完全一致的報告，下列哪種 Prompt 技巧最能確保格式與語氣貼合需求？',
+            options: [
+              'Zero-shot Prompting：只寫「幫我寫一份週報」',
+              'Few-shot Prompting：在提示詞中附上 2 份過去的優良週報作為範例',
+              '要求 AI 自己上網猜測公司風格',
+              '將所有文字都改成全大寫'
+            ],
+            answer: 1,
+            explanation: 'Few-shot Prompting 透過提供具體範例，能讓模型精準捕捉所需的格式、語氣與結構。'
+          },
+          {
+            id: 'gg-q2',
+            question: '使用 AI 工具整理法務合約摘要時，AI 在輸出中列出了一個看似合理但合約原文根本沒有的違約金條款。這種現象稱為什麼？',
+            options: [
+              'Overfitting（過度擬合）',
+              'Hallucination（AI 幻覺）',
+              'Tokenization（分詞）',
+              'Prompt Injection（提示詞注入）'
+            ],
+            answer: 1,
+            explanation: '模型自信地生成與事實不符或無中生有的內容稱為「幻覺 (Hallucination)」。'
+          },
+          {
+            id: 'gg-q3',
+            question: '在職場中導入「Human-in-the-loop (人機協作迴圈)」的主要目的是什麼？',
+            options: [
+              '完全取代人類員工以節省成本',
+              '確保關鍵輸出由人類進行事實查核、倫理把關與最終決策',
+              '讓模型訓練速度加快十倍',
+              '自動將所有公司機密公開'
+            ],
+            answer: 1,
+            explanation: 'Human-in-the-loop 強調由人類負責監督、驗證 AI 輸出與做出最終判斷，是負責任 AI 的核心原則。'
+          },
+          {
+            id: 'gg-q4',
+            question: '當你希望 AI 解決一個包含多步驟計算與條件判斷的商業定價問題時，加上哪句引導通常能提高正確率？',
+            options: [
+              '「請不要思考，直接給一個數字」',
+              '「請逐步拆解計算過程與理由，最後再給出結論」（Chain-of-Thought）',
+              '「請用詩歌體回答」',
+              '「只允許輸出一個單字」'
+            ],
+            answer: 1,
+            explanation: 'Chain-of-Thought (CoT) 引導模型展開中間推理步驟，能有效減少跳躍思考造成的計算或邏輯失誤。'
+          },
+          {
+            id: 'gg-q5',
+            question: '為什麼 AI 招募篩選工具可能會對特定族群產生不公平的評分？',
+            options: [
+              '因為伺服器電費太貴',
+              '因為訓練資料本身可能隱含歷史偏見 (Historical Bias)，被模型學習並放大',
+              '因為模型使用了 GPU 運算',
+              '因為顯示器解析度不足'
+            ],
+            answer: 1,
+            explanation: 'Garbage in, garbage out：若歷史招募資料存在人為偏見，模型會將這些關聯性學起來並在預測時延續或放大偏見。'
+          },
+          {
+            id: 'gg-q6',
+            question: '第一次下 Prompt 後 AI 的回答太過籠統、缺乏重點，依照 Google 建議的提示詞工程流程，下一步應該怎麼做？',
+            options: [
+              '放棄使用 AI',
+              '進行評估與迭代 (Evaluate & Iterate)：補充更具體的受眾、語氣、長度與格式限制',
+              '重複輸入完全一模一樣的句子 10 次',
+              '把電腦重新開機'
+            ],
+            answer: 1,
+            explanation: '提示詞工程是迭代過程 (Iterative process)，透過檢視輸出缺口並補充 Context 與限制條件，能快速收斂到理想結果。'
+          }
+        ]
+      },
+      {
+        id: 'aws',
+        icon: '☁️',
+        name: 'AWS Certified AI Practitioner',
+        shortName: 'AWS AI Practitioner',
+        provider: 'Amazon Web Services',
+        examCode: 'AIF-C01',
+        type: '考試認證 (Exam)',
+        level: '基礎雲端 AI 級',
+        format: '65 題 · 90 分鐘',
+        passingScore: '700 / 1000',
+        cost: '$100 USD（已有其他 AWS 證照可用 50% 折扣券降至 $50）',
+        summary: '驗證 AI/ML 基礎概念、生成式 AI 原理、Amazon Bedrock / SageMaker / Q 等服務選型，以及 AWS 負責任 AI 與安全合規。',
+        howToTake: [
+          '登入 AWS Training and Certification 帳號，免費修習官方「AWS Skill Builder」上的 AIF-C01 備考路徑。',
+          '透過 AWS Certification 入口預約 Pearson VUE 線上或考場考試（支援繁體中文或英文介面）。',
+          '考過後可獲得一張 50% 折扣券用於下一張 AWS 進階證照（如 MLA-C01）。'
+        ],
+        domains: [
+          { name: 'Fundamentals of AI and ML', weight: 20, desc: '監督/非監督/強化學習、特徵工程、模型評估指標 (Precision/Recall/F1/RMSE)。' },
+          { name: 'Fundamentals of Generative AI', weight: 24, desc: 'LLM、Diffusion、Tokens、Embeddings、Vectors 與溫度等推論參數。' },
+          { name: 'Applications of Foundation Models', weight: 28, desc: 'Amazon Bedrock、Knowledge Bases (RAG)、Fine-tuning vs Prompting、Agents。' },
+          { name: 'Guidelines for Responsible AI', weight: 14, desc: 'Amazon Bedrock Guardrails、SageMaker Clarify、可解釋性與公平性。' },
+          { name: 'Security, Compliance, and Governance', weight: 14, desc: 'IAM、KMS 加密、PrivateLink、資料不用於基礎模型訓練、AWS Macie。' }
+        ],
+        notes: [
+          {
+            id: 'aws-n1',
+            domain: 'Foundation Models (28%)',
+            title: 'Amazon Bedrock vs Amazon SageMaker 選型',
+            content: 'Amazon Bedrock 是全託管無伺服器 (Serverless) 服務，透過單一 API 存取多家基礎模型 (Claude, Llama, Titan)，適合快速建置 RAG/Agents；Amazon SageMaker 則是端到端 ML 平台，適合需要自行從頭訓練、自訂演算法或深度微調模型權重的團隊。'
+          },
+          {
+            id: 'aws-n2',
+            domain: 'Foundation Models (28%)',
+            title: 'RAG vs Fine-tuning vs Continued Pre-training',
+            content: '需要「即時、動態、可引用來源」的企業知識（如每日更新的客服手冊）→ 選 RAG (Bedrock Knowledge Bases)；需要改變模型「特定語氣、輸出格式或領域風格」→ 選 Fine-tuning；需要讓模型吸收海量未標記領域語料 → 選 Continued Pre-training。'
+          },
+          {
+            id: 'aws-n3',
+            domain: 'Responsible AI (14%)',
+            title: 'Bedrock Guardrails 與 SageMaker Clarify',
+            content: 'Amazon Bedrock Guardrails 用於過濾有害內容、遮蔽 PII 敏感資訊、設定拒絕主題 (Denied Topics) 並檢查幻覺 (Contextual Grounding)；SageMaker Clarify 則用於偵測訓練資料與模型預測中的偏見 (Bias) 並提供特徵歸因解釋 (SHAP)。'
+          },
+          {
+            id: 'aws-n4',
+            domain: 'AI/ML Fundamentals (20%)',
+            title: '分類指標：Precision vs Recall 情境判斷',
+            content: '癌症篩檢或詐欺偵測（漏報代價極高，寧可多抓不可漏掉）→ 優先優化 Recall（召回率）；垃圾郵件過濾或推薦系統（誤殺正常信件代價高）→ 優先優化 Precision（精確率）。'
+          }
+        ],
+        quiz: [
+          {
+            id: 'aws-q1',
+            question: '某公司想建立一個內部問答機器人，資料來源是每天都會更新的 Confluence 與 S3 PDF 政策文件，且希望回答能附上參考來源連結。哪種架構最省時且準確？',
+            options: [
+              '每天重新做一次模型預訓練 (Pre-training)',
+              '使用 Amazon Bedrock Knowledge Bases 實作 RAG（檢索增強生成）',
+              '將所有 PDF 人工抄寫進 System Prompt',
+              '使用 Amazon Rekognition'
+            ],
+            answer: 1,
+            explanation: '知識庫內容每日變動且需要引用來源，RAG 是標準最佳解；Amazon Bedrock Knowledge Bases 可自動將 S3 文件切片、向量化並串接推論。'
+          },
+          {
+            id: 'aws-q2',
+            question: '開發團隊想在不管理底層 GPU 伺服器的情況下，透過統一 API 比較 Anthropic Claude 與 Meta Llama 模型的生成效果，應選擇哪項 AWS 服務？',
+            options: [
+              'Amazon EC2 P5 執行個體自架',
+              'Amazon Bedrock',
+              'Amazon Comprehend',
+              'AWS Glue'
+            ],
+            answer: 1,
+            explanation: 'Amazon Bedrock 提供 Serverless 的統一 API，讓開發者直接存取並切換多家領先基礎模型，無需管理基礎設施。'
+          },
+          {
+            id: 'aws-q3',
+            question: '為了確保客服聊天機器人絕對不會討論政治話題，且會自動遮蔽使用者的信用卡號碼 (PII)，應該使用哪項功能？',
+            options: [
+              'Amazon Bedrock Guardrails',
+              'Amazon S3 Glacier',
+              'AWS CloudTrail',
+              'Amazon Polly'
+            ],
+            answer: 0,
+            explanation: 'Bedrock Guardrails 支援 Denied Topics（拒絕主題）、PII 偵測遮蔽與內容安全過濾。'
+          },
+          {
+            id: 'aws-q4',
+            question: '若醫療影像團隊希望分析其自建分類模型對不同年齡層病患是否存在預測偏見，並理解每個特徵對預測的影響程度，應使用？',
+            options: [
+              'Amazon SageMaker Clarify',
+              'Amazon Transcribe',
+              'AWS WAF',
+              'Amazon DynamoDB'
+            ],
+            answer: 0,
+            explanation: 'SageMaker Clarify 專門提供機器學習的偏見偵測 (Bias Detection) 與模型可解釋性 (Explainability)。'
+          },
+          {
+            id: 'aws-q5',
+            question: '調整 LLM 推論參數時，若要讓模型的回答盡可能穩定、具確定性且減少創意發散（例如用於 SQL 查詢生成），應如何設定 Temperature？',
+            options: [
+              '將 Temperature 設高（如 1.0 以上）',
+              '將 Temperature 設低（如 0.0 到 0.2）',
+              '將 Batch Size 設為 1',
+              '刪除 System Prompt'
+            ],
+            answer: 1,
+            explanation: 'Temperature 越低，機率分佈越集中於最高機率的 Token，輸出越穩定、可預期；越高則越有創意但隨機性高。'
+          },
+          {
+            id: 'aws-q6',
+            question: '一家銀行希望在完全不經過公網的情況下，從自家的 Amazon VPC 安全地呼叫 Amazon Bedrock API，並確保資料傳輸與靜態儲存皆受客戶金鑰加密，應搭配哪兩項服務？',
+            options: [
+              'AWS PrivateLink 與 AWS KMS',
+              'Amazon CloudFront 與 Route 53',
+              'AWS Lambda 與 SQS',
+              'Amazon Pinpoint 與 SES'
+            ],
+            answer: 0,
+            explanation: 'AWS PrivateLink（VPC Interface Endpoint）讓流量留在 AWS 骨幹網路不經公網；AWS KMS 則負責管理加密金鑰。'
+          }
+        ]
+      },
+      {
+        id: 'ibm',
+        icon: '🔷',
+        name: 'IBM Generative AI Engineering',
+        shortName: 'IBM GenAI Engineering',
+        provider: 'IBM (Coursera)',
+        examCode: 'Professional Cert',
+        type: '專業系列證書 (16 門課)',
+        level: '中級工程開發',
+        format: '16 門課 · 含 Jupyter Labs 與 RAG Capstone 專案',
+        passingScore: '完成所有測驗與期末實作專題',
+        cost: 'Coursera 訂閱制（約 $49 USD/月，可申請 Financial Aid）',
+        summary: '專為開發者設計的實戰工程路線，涵蓋 Python、Flask、Transformers、PyTorch/Keras、Hugging Face、RAG、LangChain Agents 與 LoRA 微調。',
+        howToTake: [
+          '前往 Coursera 搜尋「IBM Generative AI Engineering Professional Certificate」，建議先具備基礎 Python 語法能力。',
+          '在 IBM Skills Network 雲端 Jupyter Lab 完成每門課的程式實作與單元測驗。',
+          '完成最後的端到端 RAG 應用 Capstone 專題，即可取得 Coursera 專業證書與 IBM Credly 數位徽章。'
+        ],
+        domains: [
+          { name: 'Python & GenAI App Development', weight: 20, desc: 'Python 資料處理、REST API 串接、使用 Flask / Gradio 封裝 AI 網頁應用。' },
+          { name: 'Transformers & NLP Foundations', weight: 20, desc: 'Tokenization、Embeddings、Self-Attention、Encoder/Decoder 架構與 Hugging Face。' },
+          { name: 'Deep Learning (PyTorch & Keras)', weight: 15, desc: '神經網路訓練迴圈、Loss Function、Optimizer 與預訓練模型遷移學習。' },
+          { name: 'RAG & Vector Databases', weight: 20, desc: 'Document Chunking、Embedding 模型、Chroma/FAISS 向量資料庫與檢索管線。' },
+          { name: 'LangChain & AI Agents', weight: 15, desc: 'LCEL Chains、Memory、Tool Calling 與 ReAct Agent 架構實作。' },
+          { name: 'Fine-Tuning (PEFT / LoRA) & Capstone', weight: 10, desc: 'Instruction Tuning、LoRA 低秩適應微調與端到端 RAG 專題部署。' }
+        ],
+        notes: [
+          {
+            id: 'ibm-n1',
+            domain: 'Transformers & NLP (20%)',
+            title: 'Encoder-only vs Decoder-only vs Encoder-Decoder',
+            content: 'Encoder-only（如 BERT）：雙向注意力，擅長文本分類、NER 與語意 Embedding；Decoder-only（如 GPT、Claude、Llama）：單向自回歸預測下一個 Token，擅長文字生成與對話；Encoder-Decoder（如 T5）：擅長翻譯與 seq2seq 摘要。'
+          },
+          {
+            id: 'ibm-n2',
+            domain: 'RAG & Vector DB (20%)',
+            title: 'Chunk Size 與 Overlap 調校權衡',
+            content: 'Chunk 太大會混入過多不相關雜訊並佔滿 Context；Chunk 太小則可能切斷語意上下文。通常設定適當的 `chunk_size`（如 500–1000 chars）並搭配 10–20% 的 `chunk_overlap`（重疊區）以保留段落邊界語意。'
+          },
+          {
+            id: 'ibm-n3',
+            domain: 'Fine-Tuning & LoRA (10%)',
+            title: '為什麼選擇 LoRA (PEFT) 而非全參數微調？',
+            content: '全參數微調 (Full Fine-tuning) 需更新數十億參數，VRAM 需求極高且容易發生災難性遺忘 (Catastrophic Forgetting)。LoRA 凍結原始權重，只在旁路訓練極小的低秩矩陣 (Low-Rank Adapters)，可節省 90% 以上記憶體且方便切換不同任務適配器。'
+          },
+          {
+            id: 'ibm-n4',
+            domain: 'LangChain & Agents (15%)',
+            title: 'ReAct (Reasoning + Acting) Agent 運作循環',
+            content: '模型依序進行 Thought（思考下一步需要什麼資訊）→ Action（選擇並呼叫外部工具如搜尋/計算機）→ Observation（接收工具回傳結果），重複循環直到取得足夠資訊給出 Final Answer。'
+          }
+        ],
+        quiz: [
+          {
+            id: 'ibm-q1',
+            question: '在有限的單張 GPU 記憶體（例如 16GB–24GB VRAM）下，想要針對特定醫療問答格式微調一個 7B 參數的開源 LLM，最實務的技術是什麼？',
+            options: [
+              '從隨機權重開始進行 Full Pre-training',
+              '使用 PEFT / LoRA（或 QLoRA 量化低秩適應）微調',
+              '把模型改成單層感知器',
+              '關閉梯度計算 (torch.no_grad) 來訓練'
+            ],
+            answer: 1,
+            explanation: 'LoRA / QLoRA 凍結主體權重並僅訓練少量低秩矩陣，大幅降低 VRAM 消耗，是單卡微調開源 LLM 的標準作法。'
+          },
+          {
+            id: 'ibm-q2',
+            question: '在建置 RAG 系統時，將長篇 PDF 切割成片段 (Chunks) 時為什麼通常要設定 `chunk_overlap`（片段重疊）？',
+            options: [
+              '為了故意增加向量資料庫的儲存費用',
+              '避免關鍵句子或完整語意在切割邊界被硬生生切斷而遺失上下文',
+              '讓每個向量維度變成兩倍',
+              '取代 Embedding 模型的功能'
+            ],
+            answer: 1,
+            explanation: '重疊區能確保跨段落邊界的關鍵主詞與上下文同時保留在相鄰兩個 Chunk 中，提升檢索召回品質。'
+          },
+          {
+            id: 'ibm-q3',
+            question: 'Transformer 架構中的「Self-Attention（自注意力機制）」主要解決了傳統 RNN / LSTM 的哪個痛點？',
+            options: [
+              '讓模型能平行處理整段序列，並直接捕捉長距離詞彙間的語意關聯',
+              '完全不需要使用 GPU 就能訓練',
+              '消除了所有訓練資料的需求',
+              '將所有文字強制轉換成圖片'
+            ],
+            answer: 0,
+            explanation: 'RNN 必須逐字序列處理導致難以平行化且長距離記憶容易衰減；Self-Attention 可平行計算所有位置兩兩之間的關聯權重。'
+          },
+          {
+            id: 'ibm-q4',
+            question: '如果任務是「計算兩段文字的語意相似度以存入 FAISS 向量資料庫」，最適合選用哪類模型？',
+            options: [
+              '影像擴散模型 (Diffusion Model)',
+              '雙向編碼的 Embedding 模型（基於 Encoder 架構）',
+              '語音轉文字模型 (ASR)',
+              '強化學習遊戲模型'
+            ],
+            answer: 1,
+            explanation: 'Text Embedding 模型（多為 Encoder 架構）專門將句子壓縮成高維稠密向量，使語意相近的句子在向量空間距離更近。'
+          },
+          {
+            id: 'ibm-q5',
+            question: '使用 LangChain 開發需要即時查詢天氣與股票匯率的 AI 助理時，ReAct Agent 中的「Action」步驟指的是什麼？',
+            options: [
+              '模型直接編造一個天氣溫度回答使用者',
+              '模型決定呼叫外部註冊的工具（如 Weather API）並傳入對應參數',
+              '前端網頁的 CSS 動畫',
+              '清空使用者的對話紀錄'
+            ],
+            answer: 1,
+            explanation: '在 ReAct 框架中，Thought 負責推理，Action 負責觸發外部 Tool 呼叫，Observation 則是讀取工具回傳的真實資料。'
+          },
+          {
+            id: 'ibm-q6',
+            question: '在 Hugging Face `transformers` 函式庫中，Tokenizer 的主要職責是什麼？',
+            options: [
+              '將原始文字拆解成 Subword Tokens 並轉換為模型可讀取的整數 ID（input_ids）與 attention_mask',
+              '幫網頁加上 HTTPS 憑證',
+              '把 PyTorch 模型轉換成 CSS',
+              '自動部署到 Kubernetes 叢集'
+            ],
+            answer: 0,
+            explanation: '神經網路無法直接運算字串，Tokenizer 負責將文字切分為詞元 (Tokens) 並查表轉成對應的數值張量。'
+          }
+        ]
+      }
+    ];
+
+    const CHART_COLORS = [
+      'var(--chart-1)',
+      'var(--chart-2)',
+      'var(--chart-3)',
+      'var(--chart-4)',
+      'var(--chart-5)',
+      'var(--chart-6)',
+      'var(--primary)'
+    ];
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'ai_certs_hub_v1';
+    let state = loadState();
+    let activeCertId = 'overview';
+    let activeSubTab = 'guide'; // 'guide' | 'quiz'
+    let quizState = {
+      mode: 'practice', // 'practice' | 'exam'
+      onlyWrong: false,
+      currentIndex: 0,
+      selectedOption: null,
+      submitted: false,
+      examAnswers: {}, // qId -> optionIndex
+      examFinished: false,
+      timerSeconds: 0,
+      timerInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        masteredNotes: {}, // noteId -> true
+        quizResults: {},   // qId -> { correct: boolean, lastSelected: number }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateGlobalProgress();
+    }
+
+    function getCertProgress(cert) {
+      const totalItems = cert.notes.length + cert.quiz.length;
+      if (!totalItems) return 0;
+      let done = 0;
+      cert.notes.forEach(n => { if (state.masteredNotes[n.id]) done++; });
+      cert.quiz.forEach(q => { if (state.quizResults[q.id]?.correct) done++; });
+      return Math.round((done / totalItems) * 100);
+    }
+
+    function updateGlobalProgress() {
+      let total = 0, done = 0;
+      CERTS.forEach(c => {
+        total += c.notes.length + c.quiz.length;
+        c.notes.forEach(n => { if (state.masteredNotes[n.id]) done++; });
+        c.quiz.forEach(q => { if (state.quizResults[q.id]?.correct) done++; });
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('global-mastery-text').textContent = `${pct}%`;
+      document.getElementById('global-mastery-bar').style.width = `${pct}%`;
+    }
+
+    function stopTimer() {
+      if (quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ==================== RENDERING ====================
+    function renderTabs() {
+      document.querySelectorAll('.cert-tab').forEach(btn => {
+        const isSelected = btn.dataset.cert === activeCertId;
+        if (isSelected) {
+          btn.className = 'cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-all flex items-center gap-2';
+        } else {
+          btn.className = 'cert-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] transition-all flex items-center gap-2';
+        }
+      });
+    }
+
+    function renderOverview() {
+      const main = document.getElementById('main-content');
+      const totalWrong = CERTS.reduce((acc, c) => acc + c.quiz.filter(q => state.quizResults[q.id] && !state.quizResults[q.id].correct).length, 0);
+
+      main.innerHTML = `
+        <div class="space-y-5">
+          <!-- Summary Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${CERTS.map(cert => {
+              const pct = getCertProgress(cert);
+              const notesDone = cert.notes.filter(n => state.masteredNotes[n.id]).length;
+              const quizDone = cert.quiz.filter(q => state.quizResults[q.id]?.correct).length;
+              return `
+                <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-[var(--primary)] transition-colors">
+                  <div class="space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl shrink-0">${cert.icon}</span>
+                        <div class="min-w-0">
+                          <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">${cert.shortName}</h2>
+                          <p class="text-xs text-[var(--muted-foreground)]">${cert.provider} · ${cert.examCode}</p>
+                        </div>
+                      </div>
+                      <span class="shrink-0 text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                        ${cert.level}
+                      </span>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${cert.summary}</p>
+                    <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                      <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5">
+                        <span class="text-[var(--muted-foreground)] block">類型</span>
+                        <span class="font-medium text-[var(--foreground)]">${cert.type.split(' ')[0]}</span>
+                      </div>
+                      <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5">
+                        <span class="text-[var(--muted-foreground)] block">及格 / 條件</span>
+                        <span class="font-medium text-[var(--foreground)] truncate block">${cert.passingScore}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-3 pt-2 border-t border-[var(--card-border)]">
+                    <div>
+                      <div class="flex justify-between text-xs mb-1">
+                        <span class="text-[var(--muted-foreground)]">筆記 ${notesDone}/${cert.notes.length} · 題庫 ${quizDone}/${cert.quiz.length}</span>
+                        <span class="font-semibold tabular-nums text-[var(--foreground)]">${pct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+                        <div class="h-full bg-[var(--primary)] transition-all duration-300" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" onclick="openCert('${cert.id}', 'guide')"
+                        class="flex-1 text-xs font-medium py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition-colors">
+                        📖 重點筆記
+                      </button>
+                      <button type="button" onclick="openCert('${cert.id}', 'quiz')"
+                        class="flex-1 text-xs font-medium py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">
+                        ✍️ 模擬測驗
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+
+            <!-- Recommended Learning Path Card -->
+            <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">🧭</span>
+                  <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">建議考照與自學順序</h2>
+                </div>
+                <ol class="text-xs text-[var(--muted-foreground)] space-y-2 list-decimal list-inside leading-relaxed">
+                  <li><strong class="text-[var(--foreground)]">Google AI Essentials</strong>：快速建立提示詞工程與負責任 AI 基礎。</li>
+                  <li><strong class="text-[var(--foreground)]">GitHub Foundations</strong>：掌握版控、PR 審查與 Actions 自動化。</li>
+                  <li><strong class="text-[var(--foreground)]">AWS AI Practitioner</strong>：系統化理解雲端 AI/ML、Bedrock 與 RAG。</li>
+                  <li><strong class="text-[var(--foreground)]">IBM GenAI Engineering</strong>：透過 16 門實驗室實戰 PyTorch、LangChain 與 LoRA。</li>
+                  <li><strong class="text-[var(--foreground)]">Claude Certified Architect</strong>：進階設計 Multi-Agent 與 MCP 企業架構。</li>
+                </ol>
+              </div>
+              <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">目前待複習錯題：<strong class="text-[var(--error)] tabular-nums">${totalWrong} 題</strong></span>
+                <button type="button" onclick="openCert('claude', 'quiz')" class="text-[var(--link)] font-medium hover:underline">
+                  直接挑戰測驗 →
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Comparison Table -->
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">五張證照考照規格總比較</h3>
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2.5 pr-4 font-semibold whitespace-nowrap">證照名稱</th>
+                    <th class="py-2.5 px-3 font-semibold whitespace-nowrap">類型 / 代號</th>
+                    <th class="py-2.5 px-3 font-semibold whitespace-nowrap">題數與時間</th>
+                    <th class="py-2.5 px-3 font-semibold whitespace-nowrap">及格標準</th>
+                    <th class="py-2.5 pl-3 font-semibold whitespace-nowrap">費用參考</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  ${CERTS.map(c => `
+                    <tr class="hover:bg-[var(--background)] transition-colors">
+                      <td class="py-2.5 pr-4 font-medium text-[var(--foreground)] whitespace-nowrap">
+                        <button type="button" onclick="openCert('${c.id}', 'guide')" class="hover:text-[var(--primary)] text-left flex items-center gap-1.5">
+                          <span>${c.icon}</span><span>${c.shortName}</span>
+                        </button>
+                      </td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)] whitespace-nowrap">${c.examCode} · ${c.type.split(' ')[0]}</td>
+                      <td class="py-2.5 px-3 text-[var(--foreground)] whitespace-nowrap">${c.format}</td>
+                      <td class="py-2.5 px-3 text-[var(--foreground)] whitespace-nowrap">${c.passingScore}</td>
+                      <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">${c.cost}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCertView(cert) {
+      const main = document.getElementById('main-content');
+      const pct = getCertProgress(cert);
+      const wrongCount = cert.quiz.filter(q => state.quizResults[q.id] && !state.quizResults[q.id].correct).length;
+
+      main.innerHTML = `
+        <div class="space-y-5">
+          <!-- Cert Header Banner -->
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-2xl">${cert.icon}</span>
+                <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${cert.name}</h2>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${cert.examCode}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${cert.summary}</p>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[var(--muted-foreground)]">
+                <span>📋 ${cert.format}</span>
+                <span>🎯 ${cert.passingScore}</span>
+                <span>💰 ${cert.cost}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="switchSubTab('guide')"
+                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${activeSubTab === 'guide' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                📖 考綱與筆記
+              </button>
+              <button type="button" onclick="switchSubTab('quiz')"
+                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${activeSubTab === 'quiz' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'}">
+                ✍️ 模擬測驗 (${cert.quiz.length}題)
+              </button>
+            </div>
+          </section>
+
+          <div id="cert-subcontent"></div>
+        </div>
+      `;
+
+      if (activeSubTab === 'guide') {
+        renderGuideTab(cert);
+      } else {
+        renderQuizTab(cert);
+      }
+    }
+
+    function renderGuideTab(cert) {
+      const container = document.getElementById('cert-subcontent');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Domain Weights & How to Take -->
+          <div class="lg:col-span-5 space-y-5">
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">考綱領域權重分佈</h3>
+              <div class="space-y-3">
+                ${cert.domains.map((d, idx) => `
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-baseline gap-2 text-xs">
+                      <span class="font-medium text-[var(--foreground)]">${d.name}</span>
+                      <span class="font-bold tabular-nums text-[var(--foreground)] shrink-0">${d.weight}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                      <div class="h-full rounded-full" style="width: ${d.weight}%; background-color: ${CHART_COLORS[idx % CHART_COLORS.length]};"></div>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)]">${d.desc}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">考照與報名流程</h3>
+              <ul class="space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
+                ${cert.howToTake.map((step, i) => `
+                  <li class="flex gap-2">
+                    <span class="shrink-0 w-5 h-5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center font-bold text-xs">${i + 1}</span>
+                    <span>${step}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </section>
+          </div>
+
+          <!-- Right: Interactive Study Notes -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">高頻考點精選筆記（勾選標記精熟）</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">
+                已完成 ${cert.notes.filter(n => state.masteredNotes[n.id]).length} / ${cert.notes.length}
+              </span>
+            </div>
+            <div class="space-y-3">
+              ${cert.notes.map(note => {
+                const checked = !!state.masteredNotes[note.id];
+                return `
+                  <article class="bg-[var(--card)] border ${checked ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-xl p-4 space-y-2 transition-colors">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="space-y-1">
+                        <span class="inline-block text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${note.domain}</span>
+                        <h4 class="text-sm font-bold text-[var(--foreground)]">${note.title}</h4>
+                      </div>
+                      <label class="flex items-center gap-1.5 text-xs cursor-pointer shrink-0 select-none px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleNoteMastered('${note.id}')"
+                          class="accent-[var(--success)] w-3.5 h-3.5" />
+                        <span class="${checked ? 'text-[var(--success)] font-medium' : 'text-[var(--muted-foreground)]'}">${checked ? '已精熟' : '標記精熟'}</span>
+                      </label>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${note.content}</p>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredQuestions(cert) {
+      if (!quizState.onlyWrong) return cert.quiz;
+      const wrong = cert.quiz.filter(q => state.quizResults[q.id] && !state.quizResults[q.id].correct);
+      return wrong.length ? wrong : cert.quiz;
+    }
+
+    function renderQuizTab(cert) {
+      const container = document.getElementById('cert-subcontent');
+      const wrongList = cert.quiz.filter(q => state.quizResults[q.id] && !state.quizResults[q.id].correct);
+      const questions = getFilteredQuestions(cert);
+
+      if (quizState.currentIndex >= questions.length) {
+        quizState.currentIndex = 0;
+      }
+      const q = questions[quizState.currentIndex];
+
+      // Exam Mode Finished Summary
+      if (quizState.mode === 'exam' && quizState.examFinished) {
+        stopTimer();
+        let score = 0;
+        questions.forEach(item => {
+          if (quizState.examAnswers[item.id] === item.answer) score++;
+        });
+        const pct = Math.round((score / questions.length) * 100);
+        const passed = pct >= 70;
+
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--card-border)]">
+              <div>
+                <div class="text-xs font-medium ${passed ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
+                  ${passed ? '🎉 模擬考通過標準 (≥ 70%)' : '💪 繼續加油，建議複習錯題後再戰'}
+                </div>
+                <h3 class="text-lg font-bold text-[var(--foreground)] mt-1">
+                  測驗結果：${score} / ${questions.length} 題正確 (${pct}%)
+                </h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">耗時：${formatTime(quizState.timerSeconds)}</p>
+              </div>
+              <button type="button" onclick="restartQuiz()"
+                class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-medium">
+                重新開始測驗
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${questions.map((item, idx) => {
+                const userAns = quizState.examAnswers[item.id];
+                const isCorrect = userAns === item.answer;
+                return `
+                  <div class="p-3.5 rounded-lg border ${isCorrect ? 'border-[var(--success)]' : 'border-[var(--error)]'} bg-[var(--background)] space-y-1.5 text-xs">
+                    <div class="font-semibold text-[var(--foreground)]">${idx + 1}. ${item.question}</div>
+                    <div class="flex flex-wrap gap-3">
+                      <span class="${isCorrect ? 'text-[var(--success)]' : 'text-[var(--error)]'}">
+                        你的答案：${userAns !== undefined ? item.options[userAns] : '未作答'}
+                      </span>
+                      ${!isCorrect ? `<span class="text-[var(--success)]">正確答案：${item.options[item.answer]}</span>` : ''}
+                    </div>
+                    <p class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">${item.explanation}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const prevResult = state.quizResults[q.id];
+      const currentSelected = quizState.mode === 'exam' ? quizState.examAnswers[q.id] : quizState.selectedOption;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <!-- Quiz Controls Bar -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="setQuizMode('practice')"
+                class="px-3 py-1.5 rounded-lg font-medium border transition-colors ${quizState.mode === 'practice' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'}">
+                練習模式（即時解析）
+              </button>
+              <button type="button" onclick="setQuizMode('exam')"
+                class="px-3 py-1.5 rounded-lg font-medium border transition-colors ${quizState.mode === 'exam' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'}">
+                計時模擬考
+              </button>
+              ${wrongList.length > 0 && quizState.mode === 'practice' ? `
+                <button type="button" onclick="toggleWrongFilter()"
+                  class="px-3 py-1.5 rounded-lg font-medium border transition-colors ${quizState.onlyWrong ? 'border-[var(--error)] text-[var(--error)] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">
+                  🔥 只看錯題 (${wrongList.length})
+                </button>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-3 text-[var(--muted-foreground)] tabular-nums">
+              ${quizState.mode === 'exam' ? `<span id="exam-timer" class="font-mono font-semibold text-[var(--foreground)]">⏱ ${formatTime(quizState.timerSeconds)}</span>` : ''}
+              <span>第 <strong class="text-[var(--foreground)]">${quizState.currentIndex + 1}</strong> / ${questions.length} 題</span>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)] leading-relaxed">
+                ${quizState.currentIndex + 1}. ${q.question}
+              </h3>
+              ${prevResult ? `
+                <span class="shrink-0 text-xs px-2 py-0.5 rounded font-medium ${prevResult.correct ? 'bg-[var(--secondary)] text-[var(--success)]' : 'bg-[var(--secondary)] text-[var(--error)]'}">
+                  ${prevResult.correct ? '歷史：答對' : '歷史：曾答錯'}
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => {
+                const isSelected = currentSelected === idx;
+                let borderClass = 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]';
+                if (quizState.mode === 'practice' && quizState.submitted) {
+                  if (idx === q.answer) {
+                    borderClass = 'border-[var(--success)] bg-[var(--card)]';
+                  } else if (isSelected && idx !== q.answer) {
+                    borderClass = 'border-[var(--error)] bg-[var(--card)]';
+                  }
+                } else if (isSelected) {
+                  borderClass = 'border-[var(--primary)] bg-[var(--secondary)]';
+                }
+
+                return `
+                  <button type="button" onclick="selectOption(${idx})"
+                    class="w-full text-left p-3.5 rounded-xl border ${borderClass} transition-all flex items-start gap-3 text-xs sm:text-sm">
+                    <span class="shrink-0 w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center font-bold text-xs ${isSelected ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+                      ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-[var(--foreground)] leading-relaxed pt-0.5">${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${quizState.mode === 'practice' && quizState.submitted ? `
+              <div class="p-4 rounded-xl border ${quizState.selectedOption === q.answer ? 'border-[var(--success)]' : 'border-[var(--error)]'} bg-[var(--background)] space-y-1.5">
+                <div class="text-xs font-bold ${quizState.selectedOption === q.answer ? 'text-[var(--success)]' : 'text-[var(--error)]'}">
+                  ${quizState.selectedOption === q.answer ? '✅ 回答正確！' : `❌ 回答錯誤，正確答案是 ${String.fromCharCode(65 + q.answer)}`}
+                </div>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${q.explanation}</p>
+              </div>
+            ` : ''}
+
+            <!-- Navigation Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--card-border)]">
+              <button type="button" onclick="prevQuestion()" ${quizState.currentIndex === 0 ? 'disabled' : ''}
+                class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] disabled:opacity-40">
+                ← 上一題
+              </button>
+
+              <div class="flex items-center gap-2">
+                ${quizState.mode === 'practice' && !quizState.submitted ? `
+                  <button type="button" onclick="submitPracticeAnswer()" ${quizState.selectedOption === null ? 'disabled' : ''}
+                    class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium disabled:opacity-40">
+                    確認送出
+                  </button>
+                ` : ''}
+
+                ${quizState.currentIndex < questions.length - 1 ? `
+                  <button type="button" onclick="nextQuestion()"
+                    class="px-4 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-medium transition-colors">
+                    下一題 →
+                  </button>
+                ` : quizState.mode === 'exam' ? `
+                  <button type="button" onclick="finishExam()"
+                    class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">
+                    交卷查看成績
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ==================== ACTIONS ====================
+    window.openCert = function(certId, subTab = 'guide') {
+      stopTimer();
+      activeCertId = certId;
+      activeSubTab = subTab;
+      resetQuizLocalState();
+      render();
+    };
+
+    window.switchSubTab = function(subTab) {
+      stopTimer();
+      activeSubTab = subTab;
+      resetQuizLocalState();
+      render();
+    };
+
+    window.toggleNoteMastered = function(noteId) {
+      if (state.masteredNotes[noteId]) {
+        delete state.masteredNotes[noteId];
+      } else {
+        state.masteredNotes[noteId] = true;
+      }
+      saveState();
+      render();
+    };
+
+    function resetQuizLocalState() {
+      quizState.currentIndex = 0;
+      quizState.selectedOption = null;
+      quizState.submitted = false;
+      quizState.examAnswers = {};
+      quizState.examFinished = false;
+      quizState.timerSeconds = 0;
+    }
+
+    window.setQuizMode = function(mode) {
+      stopTimer();
+      quizState.mode = mode;
+      quizState.onlyWrong = false;
+      resetQuizLocalState();
+      if (mode === 'exam') {
+        quizState.timerInterval = setInterval(() => {
+          quizState.timerSeconds++;
+          const el = document.getElementById('exam-timer');
+          if (el) el.textContent = `⏱ ${formatTime(quizState.timerSeconds)}`;
+        }, 1000);
+      }
+      render();
+    };
+
+    window.toggleWrongFilter = function() {
+      quizState.onlyWrong = !quizState.onlyWrong;
+      quizState.currentIndex = 0;
+      quizState.selectedOption = null;
+      quizState.submitted = false;
+      render();
+    };
+
+    window.selectOption = function(idx) {
+      const cert = CERTS.find(c => c.id === activeCertId);
+      const q = getFilteredQuestions(cert)[quizState.currentIndex];
+      if (quizState.mode === 'practice') {
+        if (quizState.submitted) return;
+        quizState.selectedOption = idx;
+      } else {
+        quizState.examAnswers[q.id] = idx;
+      }
+      renderQuizTab(cert);
+    };
+
+    window.submitPracticeAnswer = function() {
+      if (quizState.selectedOption === null) return;
+      const cert = CERTS.find(c => c.id === activeCertId);
+      const q = getFilteredQuestions(cert)[quizState.currentIndex];
+      const isCorrect = quizState.selectedOption === q.answer;
+      state.quizResults[q.id] = { correct: isCorrect, lastSelected: quizState.selectedOption };
+      saveState();
+      quizState.submitted = true;
+      renderQuizTab(cert);
+    };
+
+    window.nextQuestion = function() {
+      const cert = CERTS.find(c => c.id === activeCertId);
+      const questions = getFilteredQuestions(cert);
+      if (quizState.currentIndex < questions.length - 1) {
+        quizState.currentIndex++;
+        quizState.selectedOption = null;
+        quizState.submitted = false;
+        renderQuizTab(cert);
+      }
+    };
+
+    window.prevQuestion = function() {
+      const cert = CERTS.find(c => c.id === activeCertId);
+      if (quizState.currentIndex > 0) {
+        quizState.currentIndex--;
+        quizState.selectedOption = null;
+        quizState.submitted = false;
+        renderQuizTab(cert);
+      }
+    };
+
+    window.finishExam = function() {
+      const cert = CERTS.find(c => c.id === activeCertId);
+      const questions = getFilteredQuestions(cert);
+      questions.forEach(q => {
+        if (quizState.examAnswers[q.id] !== undefined) {
+          state.quizResults[q.id] = {
+            correct: quizState.examAnswers[q.id] === q.answer,
+            lastSelected: quizState.examAnswers[q.id]
+          };
+        }
+      });
+      saveState();
+      quizState.examFinished = true;
+      renderQuizTab(cert);
+    };
+
+    window.restartQuiz = function() {
+      setQuizMode(quizState.mode);
+    };
+
+    function render() {
+      renderTabs();
+      updateGlobalProgress();
+      if (activeCertId === 'overview') {
+        renderOverview();
+      } else {
+        const cert = CERTS.find(c => c.id === activeCertId);
+        if (cert) renderCertView(cert);
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.cert-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openCert(btn.dataset.cert, 'guide');
+      });
+    });
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      state = { masteredNotes: {}, quizResults: {} };
+      saveState();
+      resetQuizLocalState();
+      render();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
